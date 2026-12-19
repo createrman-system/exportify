@@ -36,7 +36,7 @@ jobs:
 
     # ========== Install Dependencies ==========
     - name: Install Node dependencies
-      run: yarn install --frozen-lockfile
+      run: yarn install --frozen-lockfile --ignore-scripts
 
     - name: Install Python dependencies
       run: |
@@ -277,7 +277,7 @@ jobs:
         python-version: '3.11'
     
     - name: Install dependencies (Windows)
-      run: yarn install --frozen-lockfile
+      run: yarn install --frozen-lockfile --ignore-scripts
     
     - name: Verify windows.bat script
       run: |
@@ -313,7 +313,7 @@ jobs:
         python-version: '3.11'
     
     - name: Install dependencies
-      run: yarn install --frozen-lockfile
+      run: yarn install --frozen-lockfile --ignore-scripts
     
     - name: Verify linux.sh script
       run: |
