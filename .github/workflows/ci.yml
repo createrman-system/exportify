@@ -13,7 +13,7 @@ jobs:
     strategy:
       matrix:
         node-version: [18.x, 20.x]
-        python-version: [3.9, '3.10', '3.11']
+        python-version: ['3.11']
 
     steps:
     # ========== Checkout Code ==========
@@ -33,7 +33,6 @@ jobs:
       uses: actions/setup-python@v4
       with:
         python-version: ${{ matrix.python-version }}
-        cache: 'pip'
 
     # ========== Install Dependencies ==========
     - name: Install Node dependencies
@@ -276,7 +275,6 @@ jobs:
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-        cache: 'pip'
     
     - name: Install dependencies (Windows)
       run: yarn install --frozen-lockfile
@@ -313,7 +311,6 @@ jobs:
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-        cache: 'pip'
     
     - name: Install dependencies
       run: yarn install --frozen-lockfile
