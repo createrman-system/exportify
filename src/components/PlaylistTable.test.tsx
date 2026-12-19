@@ -49,6 +49,7 @@ beforeAll(() => {
 })
 
 afterAll(() => {
+  // @ts-ignore
   window.location = location
 })
 
