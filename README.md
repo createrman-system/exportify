@@ -1,238 +1,475 @@
+# Exportify
 
-<a href="https://exportify.app/"><img src="assets/screenshot.png"/></a>
+Export your Spotify playlists to CSV and download music directly from them.
 
-Export your Spotify playlists to [CSV](https://en.wikipedia.org/wiki/Comma-separated_values) by clicking on this link: [https://exportify.app/](https://exportify.app/).
-
----
-
-### Read in other languages:
-[English](langu/readme/README.en.md) | [Deutsch](langu/readme/README.de.md) | [Ελληνικά](langu/readme/README.el.md) | [Español](langu/readme/README.es.md) | [Français](langu/readme/README.fr.md) | [Italiano](langu/readme/README.it.md) | [Nederlands](langu/readme/README.nl.md) | [Português](langu/readme/README.pt.md) | [Svenska](langu/readme/README.sv.md) | [العربية](langu/readme/README.ar.md) | [日本語](langu/readme/README.ja.md) | [Türkçe](langu/readme/README.tr.md) | [Русский](langu/readme/README.ru.md) | [Українська](langu/readme/README.uk.md)
+**Self-hosted instance** – Run locally or on your own server
 
 ---
 
-As many users have noted, there is no way to export/archive/backup playlists from the Spotify client for safekeeping. This application provides a simple interface for doing that using the [Spotify Web API](https://developer.spotify.com/documentation/web-api/).
+## ✨ Features
 
-**No data will be saved - the entire application runs in the browser.**
+- 📊 **Export Playlists to CSV** – Download playlist data with optional artist, album, and audio features
+- 🎵 **Download Music** – Download tracks as FLAC, MP3, Opus, or WAV via YouTube
+- 🔍 **Advanced Search** – Find playlists by name with smart filters (public/private, owner, collaborative)
+- 🌓 **Dark Mode** – Easy on the eyes
+- 🗺 **14 Languages** – English, Deutsch, Español, Français, Italiano, Nederlands, Português, Svenska, 日本語, العربية, Ελληνικά, Русский, Українська
+- 📱 **Mobile Friendly** – Works on desktop, tablet, and mobile
+- ⚙️ **100% Client-Side Export** – Pure Spotify API (no backend needed for export)
+- 🚀 **Optional Backend** – Add music downloads with a simple backend server
+- 🛡️ **Secure** – All credentials in .env, no hardcoded secrets
 
-## Features
+---
 
-- ⚙️ Optional inclusion of album, artist and audio features data in export files
-- 🎵 **Music download** (via YouTube) directly from exported playlists
-- 🔍 Playlist search with [advanced search syntax](#advanced-search-syntax) and results export
-- 🌓 Dark mode
-- 🗺 Available in 14 languages (English, French, Spanish, Italian, German, Portuguese, Swedish, Dutch, Japanese, Arabic, Greek, Turkish, Russian and Ukrainian)
-- 📱 Mobile friendly
-- ℹ Quick reference help
-- 🚀 [Advanced rate limiting handling](https://github.com/watsonbox/exportify/pull/75) for speedy exports
-- 👩‍💻 Modern [React-based development stack](#stack) + test suite
+## 🚀 Quick Start
 
-## Usage
+### Prerequisites
 
-1. Fire up [the app](https://exportify.app/)
-2. Click 'Get Started'
-3. Grant Exportify read-only access to your playlists
-4. Click the 'Export' button to export a playlist
+**All Platforms:**
+- **Node.js 18+** – [Download](https://nodejs.org) or [via package manager](https://nodejs.org/en/download/package-manager)
+- **Python 3** – [Download](https://www.python.org/downloads) or `brew install python3` (macOS)
+- **FFmpeg** – [Download](https://ffmpeg.org/download.html) or `brew install ffmpeg` (macOS) or `sudo apt install ffmpeg` (Linux)
 
-Click 'Export All' to save a zip file containing a CSV file for each playlist in your account. This may take a while when many playlists exist and/or they are large.
+**For Music Downloads (Optional):**
+- **yt-dlp** – `pip3 install yt-dlp`
+- **mutagen** – `pip3 install mutagen`
 
-### Music Download
+### Setup (3 Steps)
 
-Exportify now supports downloading music tracks directly from your playlists. This feature uses `yt-dlp` to find and download the best quality audio from YouTube, converts it to FLAC, and embeds the correct metadata and album art.
+**1. Clone the project**
+```bash
+git clone https://github.com/createrman-system/exportify.git
+cd exportify
+```
 
-1. Ensure you have the backend server running (see [Development](#development))
-2. Click the 'Download Music' button next to any playlist
-3. Monitor progress in the bottom-right corner
-4. Once complete, a zip file containing all tracks will be automatically downloaded
+**2. Configure Spotify Client ID**
+```bash
+# Copy the example env file
+cp .env.example .env
 
-**Note:** This feature requires Python 3, `yt-dlp`, and `FFmpeg` to be installed on the host system.
+# Edit .env and add your Spotify Client ID
+# See "Get Your Spotify Client ID" section below
+```
 
-### Re-importing Playlists
+**3. Run the app**
 
-Once playlists are saved, it's also pretty straightforward to re-import them into Spotify. Open up the CSV file in Excel, for example, select and copy the `spotify:track:xxx` URIs, then simply create a playlist in Spotify and paste them in. This has only been tested with the desktop app.
+**Windows:**
+```bash
+windows.bat
+```
 
-### Export Format
+**macOS / Linux:**
+```bash
+./linux.sh
+```
 
-Track data is exported in [UTF-8](https://en.wikipedia.org/wiki/UTF-8) encoded [CSV](http://en.wikipedia.org/wiki/Comma-separated_values) format with the following fields from the [Spotify track object](https://developer.spotify.com/documentation/web-api/reference/get-several-tracks):
+**Or manually:**
+```bash
+yarn install
+yarn dev
+```
 
-- Track URI
-- Track Name
-- Artist URI(s)
-- Artist Name(s)
-- Album URI
-- Album Name
-- Album Artist URI(s)
-- Album Artist Name(s)
-- Album Release Date
-- Album Image URL (typically 640x640px jpeg)
-- Disc Number
-- Track Number
-- Track Duration (ms)
-- Track Preview URL (mp3)
-- Explicit?
-- Popularity
-- ISRC ([International Standard Recording Code](https://isrc.ifpi.org/en/))
-- Added By
-- Added At
+Then open in browser:
+- **Frontend:** http://127.0.0.1:3000
+- **Backend:** http://127.0.0.1:3001
 
-By clicking on the cog, additional data can be exported.
+---
 
-<a href="https://watsonbox.github.io/exportify/"><img src="https://user-images.githubusercontent.com/17737/100668594-72be1600-335c-11eb-90d6-c9ae873e347d.png"/></a>
+## 📖 Usage
 
-By selecting "Include artists data", the following fields will be added from the [Spotify artist object](https://developer.spotify.com/documentation/web-api/reference/get-multiple-artists):
+### Export Playlists to CSV
 
-- Artist Genres
+1. Click **"Get Started"**
+2. Grant Exportify read-only access to your playlists
+3. Select a playlist and click **"Export"**
+4. CSV file downloads automatically
 
-And by selecting "Include audio features data", the following fields will be added from the [Spotify audio features object](https://developer.spotify.com/documentation/web-api/reference/get-several-audio-features):
+**What's Exported:**
+- Track URI, name, artist(s), album, release date, duration, popularity, ISRC, and more
 
-- Danceability
-- Energy
-- Key
-- Loudness
-- Mode
-- Speechiness
-- Acousticness
-- Instrumentalness
-- Liveness
-- Valence
-- Tempo
-- Time Signature
+**Optional Data:**
+- Click ⚙️ to include artist genres, audio features (danceability, energy, etc.), or album data
 
-Additionally, by selecting "Include album data", the following fields will be added from the [Spotify album object (full)](https://developer.spotify.com/documentation/web-api/reference/get-an-album)
+**Liked Songs:**
+- Scroll to "Liked Songs" and export it like any other playlist
 
-- Album Genres
-- Label
-- Copyrights
+**Export All:**
+- Click "Export All" to download a zip file with all your playlists at once
 
-Note that the more data being exported, the longer the export will take.
+**Albums:**
+- Currently not supported via Spotify API (limitation of the Web API)
 
-### Playlist Search
+### Search Playlists
 
-If you're searching for a specific playlist to export, you can use the search facility to find it quickly by name:
+Use the search bar to find playlists by name. Advanced search with filters:
 
-<a href="https://watsonbox.github.io/exportify/"><img src="https://user-images.githubusercontent.com/17737/100201109-eb0d7d00-2eff-11eb-993e-7ed955e2361c.gif"/></a>
+| Query | Meaning |
+|-------|---------|
+| `public:true` | Only public playlists |
+| `public:false` | Only private playlists |
+| `collaborative:true` | Only collaborative playlists |
+| `owner:me` | Only playlists you own |
+| `owner:username` | Playlists by a specific user |
 
-- Searching is _case-insensitive_.
-- Search results can be exported as a zip file by clicking "Export Results"
+### Download Music (Optional Backend Feature)
 
-> [!WARNING]
-> Please be aware that if you have a very large number of playlists, there may be a small delay before the first search results appear since the Spotify API itself doesn't allow for searching directly, so all playlists must be retrieved first.
+**Requires:** Backend server running + system dependencies (FFmpeg, yt-dlp, mutagen)
 
-#### Advanced Search Syntax
+1. Click **"Download Music"** next to any playlist
+2. Select format (FLAC, MP3, Opus, WAV) and quality
+3. Configure folder organization (optional)
+4. Monitor progress in real-time
+5. Zip file downloads when complete
 
-Certain search queries have special meaning:
+**Supported Formats:**
+- **FLAC** (lossless, largest files, best quality)
+- **MP3** (compressed, widely compatible)
+- **Opus** (modern, efficient, smaller than MP3)
+- **WAV** (uncompressed PCM, large files)
 
-| Search query | Meaning |
-|----|----|
-| `public:true` | Only show public playlists |
-| `public:false` | Only show private playlists |
-| `collaborative:true` | Only show collaborative playlists |
-| `collaborative:false` | Don't show collaborative playlists |
-| `owner:me` | Only show playlists I own |
-| `owner:[owner]` | Only show playlists owned by `[owner]` |
+**Quality Options (for MP3/Opus):**
+- 128 kbps (smallest, lower quality)
+- 192 kbps (default, good balance)
+- 256 kbps (high quality)
+- 320 kbps (maximum)
 
+---
 
-## Quick Start (Windows)
+## 🖥️ Installation by Platform
 
-If you are on Windows, you can use the provided batch files to set up and run the project quickly:
+### Windows
 
-1. **`installers.bat`**: Run this first to install the main programs (**Python 3** and **Node.js**) if you don't have them yet.
-2. **`libinstall.bat`**: Run this to install the necessary libraries (`yt-dlp`, `mutagen`, and `yarn` dependencies).
-3. **`oneclickrun.bat`**: Run this to start both the frontend and backend server at once.
+1. **Install Node.js**
+   - Download from [nodejs.org](https://nodejs.org)
+   - Or: `choco install nodejs` (if using Chocolatey)
 
-## Development
+2. **Install Python 3**
+   - Download from [python.org](https://www.python.org/downloads)
+   - Or: `choco install python` (if using Chocolatey)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+3. **Install FFmpeg**
+   - Download from [ffmpeg.org](https://ffmpeg.org/download.html)
+   - Or: `choco install ffmpeg` (if using Chocolatey)
 
-In the project directory, first run `yarn install` to set up dependencies.
+4. **Run the app**
+   ```bash
+   windows.bat
+   ```
 
-For the music download feature, you will also need:
-- [Python 3](https://www.python.org/downloads/)
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) (`pip install yt-dlp`)
-- [FFmpeg](https://ffmpeg.org/download.html) (Included in `lib/ffmpegWin64` for Windows)
-- [Mutagen](https://mutagen.readthedocs.io/en/latest/) (`pip install mutagen`)
+### macOS
 
-Then you can run:
+```bash
+# Install Homebrew if needed: https://brew.sh
 
-**`yarn dev`**
+brew install node python3 ffmpeg
+pip3 install yt-dlp mutagen
 
-Runs both the React frontend and the Express backend server concurrently.\
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000) to view it in the browser.
+# Clone and run
+git clone https://github.com/createrman-system/exportify.git
+cd exportify
+cp .env.example .env
+# Edit .env with your Spotify Client ID
+./linux.sh
+```
 
-**`yarn start`**
+### Linux (Debian/Ubuntu)
 
-Runs only the frontend app in development mode.
+```bash
+# Install dependencies
+sudo apt update
+sudo apt install nodejs npm python3 python3-pip ffmpeg
 
-**`yarn server`**
+pip3 install yt-dlp mutagen
 
-Runs only the backend server (needed for music downloads).
+# Clone and run
+git clone https://github.com/createrman-system/exportify.git
+cd exportify
+cp .env.example .env
+# Edit .env with your Spotify Client ID
+./linux.sh
+```
 
-**`yarn test`**
+### Docker
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+# Build and run with Docker Compose
+docker-compose up
+```
 
-**`yarn build`**
+Then open http://127.0.0.1:3000
 
-Builds the app for production to the `build` folder.
+---
 
-### Stack
+## 🔑 Get Your Spotify Client ID
 
-In addition to [Create React App](https://github.com/facebook/create-react-app), the application is built using the following tools/libraries:
+### Step-by-Step Guide
 
-* [React](https://reactjs.org/) - A JavaScript library for building user interfaces
-* [Bootstrap 5](https://getbootstrap.com/) - styling and UI components
-* [Font Awesome 6](https://fontawesome.com/) - vector icon set and toolkit
-* [react-i18next](https://react.i18next.com/) - internationalization framework
-* [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) - light-weight solution for testing React DOM nodes
-* [MSW](https://mswjs.io/) - network-level request mocking (more of my own thoughts [here](https://watsonbox.github.io/posts/2020/11/30/discovering-msw.html))
-* [Express](https://expressjs.com/) - Node.js web application framework (backend)
-* [yt-dlp](https://github.com/yt-dlp/yt-dlp) - YouTube download engine
-* [FFmpeg](https://ffmpeg.org/) - Audio processing and conversion
+1. **Go to Spotify Developer Dashboard**
+   - Visit https://developer.spotify.com/dashboard
+   - Log in with your Spotify account (create one if you don't have it)
 
-### History
+2. **Create a New App**
+   - Click the **"Create an App"** button
+   - Accept the terms and conditions
+   - Fill in the app name and description
+   - Click **"Create"**
 
-- 2015: Exportify is [born](https://github.com/watsonbox/exportify/commit/b284822e12c3adea8fb83258fdb00ec4690701e1)
-- 2020: [Major release](https://watsonbox.github.io/posts/2020/12/02/exportify-refresh.html) including search, artist and audio features, liked songs export, and a new rate limiting system
-- 2024: [Major release](https://watsonbox.github.io/posts/2024/09/04/exportify-updates.html) including dark mode, internationalization, and search enhancements
-- 2026: Music download support via YouTube and local backend server (now it [createrman-system](https://github.com/createrman-system) fork)
+3. **Copy Your Client ID**
+   - You'll see a "Client ID" field in your app settings
+   - Copy this value
 
-## Notes
+4. **Add to .env**
+   - Open the `.env` file in Exportify
+   - Find the line: `REACT_APP_SPOTIFY_CLIENT_ID=your_spotify_client_id_here`
+   - Replace `your_spotify_client_id_here` with your Client ID
+   - Save the file
 
-- According to Spotify's [documentation](https://developer.spotify.com/web-api/working-with-playlists/):
+5. **Start the app**
+   - Run `windows.bat` (Windows) or `./linux.sh` (macOS/Linux)
+   - Exportify will now use your Client ID
 
-  > Folders are not returned through the Web API at the moment, nor can be created using it".
+**Note:** The Client ID is public by design for Spotify apps. It's safe to have it in your `.env` file.
 
-  Unfortunately that's just how it is.
+---
 
-- I've [gone to some lengths](https://github.com/watsonbox/exportify/pull/75) to try to eliminate errors resulting from excessively high usage of the Spotify API. Nonetheless, exporting data in bulk is a fairly request-intensive process, so please do try to use this tool responsibly. If you do require more throughput, please consider [creating your own Spotify application](https://github.com/watsonbox/exportify/issues/6#issuecomment-110793132) which you can use with Exportify directly.
+## ⚙️ Configuration
 
-- Disclaimer: It should be clear, but this project is not affiliated with Spotify in any way. It's just an app using their API like any other, with a cheeky name and logo 😇.
+Edit `.env` to customize:
 
-- In case you don't see the playlists you were expecting to see and realize you've accidentally deleted them, it's actually possible to [recover them](https://support.spotify.com/us/article/can-i-recover-a-deleted-playlist/).
+```
+# Spotify Client ID (required)
+REACT_APP_SPOTIFY_CLIENT_ID=your_id_here
 
+# Download format (default: flac)
+DOWNLOAD_FORMAT=flac
 
-## Error Monitoring
+# Download quality in kbps for MP3/Opus (default: 192)
+DOWNLOAD_QUALITY=192
 
-Error monitoring provided by Bugsnag.
+# Backend port (default: 3001)
+BACKEND_PORT=3001
 
-<a href="http://www.bugsnag.com">
-  <img src="assets/bugsnag.png" width="200" />
-</a>
+# Frontend host (default: 127.0.0.1)
+HOST=127.0.0.1
+```
 
-## Running With Docker
+---
 
-To build and run Exportify with docker, run:
+## 🚨 Troubleshooting
 
-**`docker build . -t exportify`**
+### "FFmpeg not found"
 
-**`docker run -p 3000:3000 exportify`**
+**Windows:**
+- Download from https://ffmpeg.org/download.html
+- Or: `choco install ffmpeg`
 
-And then open [http://127.0.0.1:3000](http://127.0.0.1:3000) to view it in the browser.
+**macOS:**
+- `brew install ffmpeg`
 
-## Contributing
+**Linux:**
+- `sudo apt install ffmpeg` (Debian/Ubuntu)
+- `sudo yum install ffmpeg` (Fedora/RHEL)
+- `sudo pacman -S ffmpeg` (Arch)
 
-1. Fork it ( https://github.com/createrman-system/exportify/fork )
-2. Create your feature branch (`git checkout -b my-new-feature`)
-3. Commit your changes (`git commit -am 'Add some feature'`)
-4. Push to the branch (`git push origin my-new-feature`)
-5. Create a new Pull Request
+**Verify installation:**
+```bash
+ffmpeg -version
+```
+
+---
+
+### "yt-dlp not found"
+
+Install via pip:
+```bash
+pip3 install yt-dlp
+```
+
+Verify installation:
+```bash
+yt-dlp --version
+```
+
+---
+
+### "Spotify Client ID not configured"
+
+1. Run: `cp .env.example .env`
+2. Edit `.env` and add your Client ID (see [Get Your Spotify Client ID](#get-your-spotify-client-id))
+3. Restart the app
+
+---
+
+### "Spotify Login Failed"
+
+- Make sure you've set a valid Spotify Client ID in `.env`
+- Clear your browser cache and cookies
+- Try a different browser
+- Check Spotify's service status: https://status.spotify.dev
+
+---
+
+### "Download not starting / stuck on 'Starting download'"
+
+1. Make sure the backend server is running (you should see "Backend: http://127.0.0.1:3001" in startup output)
+2. Check that FFmpeg is installed: `ffmpeg -version`
+3. Check that yt-dlp is installed: `yt-dlp --version`
+4. Try a smaller playlist first (10–20 tracks)
+5. Check your internet connection
+
+---
+
+### "Download failing for certain tracks"
+
+- Some tracks may not be available on YouTube
+- YouTube may rate-limit requests (the app will retry automatically)
+- Some channels block yt-dlp; this is normal and expected
+- Try the download again later
+
+---
+
+### "Port 3000 or 3001 already in use"
+
+**For port 3001 (backend):**
+```bash
+BACKEND_PORT=3002 yarn server
+```
+
+**For port 3000 (frontend):**
+```bash
+PORT=3002 yarn start
+```
+
+---
+
+### "Node dependencies won't install"
+
+Delete `node_modules` and `yarn.lock`, then reinstall:
+```bash
+rm -rf node_modules yarn.lock
+yarn install
+```
+
+On Windows:
+```bash
+rmdir /s /q node_modules
+del yarn.lock
+yarn install
+```
+
+---
+
+## 📚 Development
+
+### Project Structure
+
+```
+exportify/
+├── src/                    # React frontend (TypeScript)
+│   ├── components/        # React components
+│   ├── auth.ts           # Spotify OAuth
+│   └── App.tsx           # Main app component
+├── server.js             # Express backend
+├── download.py           # Python download worker
+├── package.json          # Node dependencies
+├── .env.example          # Environment template
+├── windows.bat           # Windows startup script
+├── linux.sh              # macOS/Linux startup script
+└── README.md             # This file
+```
+
+### Commands
+
+```bash
+yarn install              # Install Node dependencies
+yarn start                # Frontend only (port 3000)
+yarn server               # Backend only (port 3001)
+yarn dev                  # Frontend + backend together
+yarn build                # Production build
+yarn test                 # Run tests
+```
+
+### Tech Stack
+
+**Frontend:**
+- React 18 + TypeScript
+- Bootstrap 5
+- react-i18next (internationalization)
+- Axios
+
+**Backend:**
+- Node.js + Express
+- Python 3 (download worker)
+- yt-dlp + FFmpeg
+- Mutagen (metadata)
+
+### Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/my-feature`
+3. Make your changes
+4. Test thoroughly
+5. Commit: `git commit -am "Add my feature"`
+6. Push: `git push origin feature/my-feature`
+7. Create a Pull Request
+
+---
+
+## 📋 Re-importing Playlists into Spotify
+
+Once you've exported and (optionally) downloaded your music:
+
+1. Export a playlist as CSV from Exportify
+2. Open the CSV in Excel, Google Sheets, or a text editor
+3. Copy the **Track URI** column (values like `spotify:track:xxx`)
+4. Create a new playlist in Spotify
+5. Paste the URIs into the new playlist
+6. Spotify will add all tracks automatically
+
+**Note:** You can copy 100+ URIs at a time; Spotify handles bulk imports well.
+
+---
+
+## ℹ️ Notes & Limitations
+
+- **Folders:** Spotify API doesn't support playlist folders; they won't appear in exports
+- **Liked Songs:** Supported for export but requires additional setup for downloads
+- **Albums:** Spotify API limitation; albums aren't directly accessible via playlists
+- **Privacy:** Pure export is 100% client-side; no data is sent anywhere
+- **Rate Limits:** Large exports (1000s of playlists) may take time due to Spotify API rate limiting
+- **Music Download:** Respects copyright; use responsibly and only for personal use
+- **Downloaded Files:** Stored in `downloads/` folder; cleanup after 24 hours
+
+---
+
+## 🛡️ Security & Privacy
+
+- **No data collection:** Exportify doesn't track or collect user data
+- **Client-side export:** All Spotify API calls happen in your browser
+- **Backend optional:** Music download feature is optional; pure export works without it
+- **Credentials in .env:** Never hardcoded; stored only locally
+- **No remote storage:** All files stay on your machine
+
+---
+
+## 📄 Legal
+
+- **Disclaimer:** This project is not affiliated with Spotify. It's an independent tool using the Spotify Web API.
+- **License:** See [LICENSE](LICENSE)
+- **Credits:** Originally based on [watsonbox/exportify](https://github.com/watsonbox/exportify). This fork adds music download feature and cross-platform improvements.
+- **Music Downloads:** Downloaded music is for personal use only. Respect copyright laws in your jurisdiction.
+
+---
+
+## 💬 Support & Contributing
+
+- **Issues:** Report bugs at [GitHub Issues](https://github.com/createrman-system/exportify/issues)
+- **Feature Requests:** Suggest new features via [GitHub Discussions](https://github.com/createrman-system/exportify/discussions)
+- **Contributing:** Pull requests welcome! See [Contributing](#contributing)
+
+---
+
+## 🎵 Enjoy!
+
+Happy exporting and downloading! 🎵
+
+For updates and latest features, check the [GitHub repository](https://github.com/createrman-system/exportify).

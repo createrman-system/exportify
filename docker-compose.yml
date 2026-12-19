@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  exportify:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      REACT_APP_SPOTIFY_CLIENT_ID: ${REACT_APP_SPOTIFY_CLIENT_ID:-}
+      BACKEND_PORT: 3001
+      DOWNLOAD_FORMAT: ${DOWNLOAD_FORMAT:-flac}
+      DOWNLOAD_QUALITY: ${DOWNLOAD_QUALITY:-192}
+    volumes:
+      - ./downloads:/app/downloads
+      - ./uploads:/app/uploads
+    networks:
+      - exportify-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  exportify-network:
+    driver: bridge

@@ -4,7 +4,9 @@
 
 import axios from "axios"
 
-const SPOTIFY_CLIENT_ID = "635997c2e863482bb26d810e9b467982"
+// Spotify Client ID is loaded from environment at build time
+// See .env.example for setup instructions
+const SPOTIFY_CLIENT_ID = process.env.REACT_APP_SPOTIFY_CLIENT_ID || ""
 const SPOTIFY_AUTH_URL = "https://accounts.spotify.com/authorize"
 const SPOTIFY_TOKEN_URL = "https://accounts.spotify.com/api/token"
 const SPOTIFY_SCOPES = "playlist-read-private playlist-read-collaborative user-library-read"
@@ -59,6 +61,13 @@ function getRedirectUri(): string {
 export async function initiateSpotifyAuth(options?: { clientId?: string; changeUser?: boolean }): Promise<void> {
   const clientId = options?.clientId || SPOTIFY_CLIENT_ID
   const changeUser = options?.changeUser || false
+
+  if (!clientId) {
+    throw new Error(
+      'Spotify Client ID is not configured. Please set REACT_APP_SPOTIFY_CLIENT_ID in your .env file. ' +
+      'See .env.example for instructions.'
+    )
+  }
 
   // Generate and store PKCE code verifier
   const codeVerifier = generateCodeVerifier()

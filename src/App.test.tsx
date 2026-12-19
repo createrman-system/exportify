@@ -98,9 +98,9 @@ describe("logging in", () => {
       // @ts-ignore
       window.location = {
         search: "?code=TEST_AUTH_CODE",
-        pathname: "/exportify",
-        protocol: "https:",
-        host: "exportify.app"
+        pathname: "/",
+        protocol: "http:",
+        host: "localhost:3000"
       }
 
       // Mock Spotify token endpoint and capture request
@@ -138,10 +138,10 @@ describe("logging in", () => {
       expect(tokenRequestBody?.get('grant_type')).toBe('authorization_code')
       expect(tokenRequestBody?.get('code')).toBe('TEST_AUTH_CODE')
       expect(tokenRequestBody?.get('code_verifier')).toBe('TEST_CODE_VERIFIER')
-      expect(tokenRequestBody?.get('redirect_uri')).toBe('https://exportify.app/exportify')
+      expect(tokenRequestBody?.get('redirect_uri')).toBe('http://localhost:3000/')
 
       // Verify code is removed from URL
-      expect(replaceStateSpy).toHaveBeenCalledWith({}, expect.any(String), '/exportify')
+      expect(replaceStateSpy).toHaveBeenCalledWith({}, expect.any(String), '/')
 
       // Verify playlist component is rendered
       expect(screen.getByTestId('playlistTableSpinner')).toBeInTheDocument()
@@ -160,8 +160,8 @@ describe("logging in", () => {
 
       // @ts-ignore - No code parameter in URL
       window.location = {
-        pathname: "/exportify",
-        href: "https://www.example.com/exportify",
+        pathname: "/",
+        href: "http://localhost:3000/",
         search: "",
         hash: ""
       }
@@ -195,8 +195,8 @@ describe("logging out", () => {
 
     // @ts-ignore - Simple window.location mock
     window.location = {
-      pathname: "/exportify",
-      href: "https://www.example.com/exportify",
+      pathname: "/",
+      href: "http://localhost:3000/",
       search: "",
       hash: ""
     }

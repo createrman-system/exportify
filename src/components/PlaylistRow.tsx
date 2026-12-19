@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 
 import { apiCallErrorHandler } from "helpers"
 import PlaylistExporter from "./PlaylistExporter"
+import { createDownloadJob, pollJobStatus, downloadZipFile } from "../services/jobQueueService"
 
 interface PlaylistRowProps extends WithTranslation {
   accessToken: string,
@@ -75,66 +76,65 @@ class PlaylistRow extends React.Component<PlaylistRowProps> {
     )
 
     exporter.csvData().then(csvData => {
-      const blob = new Blob([csvData], { type: "text/csv" })
-      const formData = new FormData()
-      formData.append('csv', blob, 'playlist.csv')
-
-      fetch('http://localhost:3001/download-music', {
-        method: 'POST',
-        body: formData
-      }).then(response => {
-        if (!response.ok) {
-          throw new Error(`Server returned ${response.status}: ${response.statusText}`);
-        }
-        const reader = response.body?.getReader()
-        const decoder = new TextDecoder()
-        console.log("Fetch connection established");
-
-        const read = () => {
-          reader?.read().then(({ done, value }) => {
-            if (done) {
-              console.log("Stream finished");
-              return;
-            }
-
-            const chunk = decoder.decode(value, { stream: true });
-            console.log("Received chunk:", chunk);
-            const lines = chunk.split('\n');
-            lines.forEach(line => {
-              if (line.trim().startsWith('data: ')) {
-                const jsonStr = line.trim().substring(6);
-                try {
-                  const data = JSON.parse(jsonStr);
-                  console.log("Parsed data:", data);
-                  if (data.status === 'processing' || data.status === 'success') {
-                    const progress = Math.round((data.track_index / data.total_tracks) * 100);
-                    this.setState({ downloadProgress: progress, downloadMessage: data.message });
-                  } else if (data.status === 'archived') {
-                    this.setState({ downloadProgress: 100, downloadMessage: t("playlist.finishing_download") });
-                    setTimeout(() => this.setState({ downloading: false }), 5000);
-                    window.location.href = `http://localhost:3001/get-zip/${data.zipPath}`;
-                  } else if (data.status === 'completed') {
-                    this.setState({ downloadMessage: data.message });
-                  } else if (data.status === 'error' || data.status === 'warning') {
-                    this.setState({ downloadMessage: data.message });
-                    if (data.status === 'error') {
-                       console.error("Download error:", data.message);
-                    }
-                  }
-                } catch (e) {
-                  console.error("Failed to parse JSON from line:", line, e);
-                }
-              }
+      // Create download job with the CSV data
+      createDownloadJob(
+        csvData,
+        this.props.config?.quality || '192',
+        this.props.config?.format || 'flac',
+        this.props.playlist.name
+      ).then(job => {
+        console.log("Download job created:", job.id);
+        
+        // Poll job status until completion
+        return pollJobStatus(
+          job.id,
+          (updatedJob) => {
+            console.log("Job update:", updatedJob);
+            const progress = updatedJob.totalTracks 
+              ? Math.round((updatedJob.currentTrackIndex! / updatedJob.totalTracks) * 100)
+              : updatedJob.progress;
+            
+            let message = updatedJob.currentTrack 
+              ? `${t("playlist.downloading")}: ${updatedJob.currentTrack}`
+              : t(`playlist.status_${updatedJob.status}`, { defaultValue: updatedJob.status });
+            
+            this.setState({ 
+              downloadProgress: progress, 
+              downloadMessage: message 
             });
-            read();
+          },
+          2000 // Poll every 2 seconds
+        );
+      }).then((completedJob) => {
+        console.log("Download completed:", completedJob);
+        
+        if (completedJob.status === 'completed' && completedJob.outputPath) {
+          this.setState({ downloadProgress: 100, downloadMessage: t("playlist.finishing_download") });
+          
+          // Auto-download the zip file after a short delay
+          setTimeout(() => {
+            downloadZipFile(completedJob.outputPath);
+            this.setState({ downloading: false });
+          }, 1000);
+        } else if (completedJob.status === 'failed') {
+          this.setState({ 
+            downloading: false, 
+            downloadMessage: `${t("playlist.error")}: ${completedJob.error || 'Unknown error'}` 
+          });
+        } else if (completedJob.status === 'cancelled') {
+          this.setState({ 
+            downloading: false, 
+            downloadMessage: t("playlist.cancelled") 
           });
         }
-        read();
       }).catch(err => {
-        console.error("Fetch error:", err);
-        this.setState({ downloading: false, downloadMessage: `Fetch error: ${err.message}` })
-        apiCallErrorHandler(err)
-      })
+        console.error("Download error:", err);
+        this.setState({ 
+          downloading: false, 
+          downloadMessage: `${t("playlist.error")}: ${err.message}` 
+        });
+        apiCallErrorHandler(err);
+      });
     }).catch(err => {
       console.error("Error generating CSV data:", err);
       this.setState({ downloading: false, downloadMessage: t("playlist.error_preparing_csv") });

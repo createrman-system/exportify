@@ -1,8 +1,13 @@
 {
-  "name": "exportify",
-  "version": "0.1.0",
+  "name": "exportify-fork",
+  "version": "0.2.0",
   "private": true,
-  "homepage": "https://exportify.app",
+  "description": "Export and download Spotify playlists to CSV, with music downloads via YouTube",
+  "homepage": "./",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/createrman-system/exportify.git"
+  },
   "dependencies": {
     "@bugsnag/js": "^7.25.0",
     "@bugsnag/plugin-react": "^7.25.0",
@@ -41,11 +46,14 @@
     "express": "^4.18.2",
     "cors": "^2.8.5",
     "multer": "^1.4.5-lts.1",
-    "archiver": "^6.0.1"
+    "archiver": "^6.0.1",
+    "express-rate-limit": "^7.1.5",
+    "better-sqlite3": "^9.2.2",
+    "uuid": "^9.0.1",
   },
   "scripts": {
     "start": "react-scripts start",
-    "server": "node server.js",
+    "server": "node server-new.js",
     "dev": "concurrently \"yarn start\" \"yarn server\"",
     "build": "react-scripts build",
     "test": "react-scripts test",

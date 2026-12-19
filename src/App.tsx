@@ -4,16 +4,19 @@ import "./icons"
 import React, { useEffect, useState, useRef } from 'react'
 import { useTranslation, Translation, Trans } from "react-i18next"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Alert } from 'react-bootstrap'
 import "url-search-params-polyfill"
 
 import Login from 'components/Login'
 import PlaylistTable from "components/PlaylistTable"
 import TopMenu from "components/TopMenu"
 import { loadAccessToken, exchangeCodeForToken } from "auth"
+import { checkBackendHealth } from "services/jobQueueService"
 
 function App() {
   useTranslation()
   const [subtitle, setSubtitle] = useState(<Translation>{(t) => t("tagline")}</Translation>)
+  const [backendHealthy, setBackendHealthy] = useState(true)
   const searchParams = new URLSearchParams(window.location.search)
 
   const [accessToken, setAccessToken] = useState<string | null>(loadAccessToken())
@@ -43,6 +46,13 @@ function App() {
     })
   })
 
+  // Check backend health on app load
+  useEffect(() => {
+    checkBackendHealth().then((healthy) => {
+      setBackendHealthy(healthy)
+    })
+  }, [])
+
   if (searchParams.get('spotify_error')) {
     view = <div id="spotifyErrorMessage" className="lead">
       <p><FontAwesomeIcon icon={['fas', 'bolt']} style={{ fontSize: "50px", marginBottom: "20px" }} /></p>
@@ -66,6 +76,12 @@ function App() {
 
         <p id="subtitle" className="lead text-secondary">{subtitle}</p>
       </header>
+
+      {!backendHealthy && (
+        <Alert variant="warning" className="mt-3">
+          <FontAwesomeIcon icon={['fas', 'exclamation-triangle']} /> Backend service is offline. Download functionality will not work. Please ensure the backend server is running on <code>http://localhost:3001</code>.
+        </Alert>
+      )}
 
       {view}
 

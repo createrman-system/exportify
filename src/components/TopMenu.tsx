@@ -3,6 +3,7 @@ import { withTranslation, WithTranslation, Trans } from "react-i18next"
 import { Button, Modal, Table, Dropdown, Form } from "react-bootstrap"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { logout } from "auth"
+import DownloadQueue from "./DownloadQueue"
 
 interface TopMenuProps extends WithTranslation {
   loggedIn: boolean
@@ -10,11 +11,16 @@ interface TopMenuProps extends WithTranslation {
 
 class TopMenu extends React.Component<TopMenuProps> {
   state = {
-    showHelp: false
+    showHelp: false,
+    showDownloadQueue: false
   }
 
   handleToggleHelp = () => {
     this.setState({ showHelp: !this.state.showHelp })
+  }
+
+  handleToggleDownloadQueue = () => {
+    this.setState({ showDownloadQueue: !this.state.showDownloadQueue })
   }
 
   handleLogoutClick = () => {
@@ -112,6 +118,15 @@ class TopMenu extends React.Component<TopMenuProps> {
       </>
     ) : ''
 
+    const downloadQueueButton = this.props.loggedIn ? (
+      <>
+        <Button id="downloadQueueButton" type="submit" variant="link" size="lg" onClick={this.handleToggleDownloadQueue} title={this.props.i18n.t("top_menu.download_queue", { defaultValue: "Download Queue" })}>
+          <FontAwesomeIcon icon={['fas', 'list']} />
+        </Button>
+        <DownloadQueue show={this.state.showDownloadQueue} onHide={this.handleToggleDownloadQueue} />
+      </>
+    ) : ''
+
     const logoutButton = this.props.loggedIn ? <Button id="logoutButton" type="submit" variant="link" size="lg" onClick={this.handleLogoutClick} title={this.props.i18n.t("top_menu.change_user")}>
       <FontAwesomeIcon icon={['fas', 'sign-out-alt']} />
     </Button> : ''
@@ -119,6 +134,7 @@ class TopMenu extends React.Component<TopMenuProps> {
     return (
       <div id="topMenu">
         {helpButton}
+        {downloadQueueButton}
         <Button id="darkModeButton" type="submit" variant="link" size="lg" onClick={this.handleDarkModeClick} title={this.props.i18n.t("top_menu.toggle_dark_mode")}>
           <FontAwesomeIcon icon={['fas', 'lightbulb']} />
         </Button>
