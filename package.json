@@ -31,7 +31,7 @@
     "eslint-plugin-jest-dom": "^5.4.0",
     "eslint-plugin-testing-library": "^6.3.0",
     "file-saver": "^2.0.5",
-    "i18next": "^24.0.0",
+    "i18next": "^26.3.4",
     "i18next-browser-languagedetector": "^8.0.0",
     "jszip": "^3.10.1",
     "react": "^18.3.1",
